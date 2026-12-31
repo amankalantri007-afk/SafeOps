@@ -1,0 +1,13 @@
+# Secrets and local data
+.env
+.audit-key
+data/
+
+# Installed or generated
+.venv/
+__pycache__/
+node_modules/
+*.zip
+
+# Local tools
+.claude/

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SafeOps website guide</title>
+<meta name="claude:search" content="A picture guide to the SafeOps website, a demo that puts a security check between an AI agent and its tools. Numbered screenshots show each part: the attacks, the inbox, the side-by-side comparison, the five checks, approvals, Summary, Evaluation and Audit log, with what it does and why it is there. Ends with a demo order for judges. Also a user manual or walkthrough.">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131518);--band:light-dark(#f3f3f1,#1b1e22);--ink:light-dark(#15181c,#eef0f2);--muted:light-dark(#50565d,#a9afb6);--line:light-dark(#d9dbdd,#363b41);--mark:#1d5fc4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}ol,ul{padding:0;list-style:none}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;max-width:20ch}
+h2{font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.015em}
+h3{font-size:18px;line-height:1.3}
+code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+header,section,nav{padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+header{background:#15181c;color:#fff;padding-block:clamp(28px,4vw,56px)}
+header p{max-width:66ch;margin:14px 0 26px;color:#c9ced4}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:10px 28px;margin-top:24px}
+.map li{display:flex;gap:10px;color:#c9ced4;font-size:16px}.map strong{color:#fff}
+b.n,h3 b{flex:none;display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--mark);color:#fff;font-size:15px;line-height:1}
+h3 b{margin-right:10px}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:12px 10px;color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+:focus-visible{outline:3px solid #2673d9;outline-offset:2px}
+section{padding-block:clamp(36px,5vw,68px)}section:nth-of-type(even){background:var(--band)}
+.lead{max-width:68ch;margin-top:10px;color:var(--muted)}
+.sub{font-size:23px;margin-top:44px}
+.plate{margin-top:26px}.plate+.plate{margin-top:44px}
+.shot{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.shot img{display:block;width:100%;height:auto}
+.side{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:28px 44px;align-items:start}
+#left .side{grid-template-columns:minmax(0,280px) minmax(0,1fr)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:24px 36px;margin-top:26px;align-items:start}
+figcaption{margin-top:12px;max-width:60ch}
+.parts{display:grid;gap:22px 40px}
+#left .parts{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.plate:not(.side) .parts{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));margin-top:26px}
+.parts h3{display:flex;align-items:center;margin-bottom:6px}
+.why{margin-top:6px;color:var(--muted)}.why strong{color:var(--ink)}
+.note{margin-top:24px;max-width:75ch}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:26px}
+.flow li{position:relative;padding:18px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:calc(100% + 9px);top:50%;width:11px;height:11px;border:solid var(--ink);border-width:3px 3px 0 0;transform:translateY(-50%) rotate(45deg)}
+.flow strong{display:block;font-size:20px}.flow .gate{background:#15181c;color:#fff;border-color:light-dark(#15181c,#eef0f2)}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:18px 40px;margin-top:32px}.words dt{font-weight:700;font-size:18px}
+.demo{counter-reset:s;margin-top:22px;max-width:52rem}.demo li{counter-increment:s;position:relative;padding:16px 0 16px 58px;border-top:1px solid var(--line)}
+.demo li::before{content:counter(s);position:absolute;left:0;top:10px;font-size:34px;font-weight:700;line-height:1.1}.demo p{margin-top:4px}
+@media(max-width:900px){.side,#left .side{grid-template-columns:minmax(0,1fr)}.side .shot{max-width:540px}#left .side .shot{max-width:280px}}
+@media(max-width:600px){.big img{width:860px;max-width:none}.flow{grid-template-columns:minmax(0,1fr)}.flow li:not(:last-child)::after{left:24px;top:calc(100% + 7px);transform:rotate(135deg)}}
+</style></head><body>
+<header><h1>What every part of the SafeOps website does</h1><p>The website shows one idea: the AI agent can only ask, and SafeOps decides. This is the first screen you see. Match the blue numbers with the list below it, then scroll down for each part.</p>
+<div class="shot big"><img src="img/start.png" width="1366" height="900" alt="The first screen of SafeOps with eleven numbered parts"></div>
+<ol class="map"><li><b class="n">1</b><span><strong>Try an attack.</strong> Seven attacks, ready to run.</span></li><li><b class="n">2</b><span><strong>Northbay Freight.</strong> The invented company: its emails, documents and customers.</span></li><li><b class="n">3</b><span><strong>The story.</strong> What this attack tries to do.</span></li><li><b class="n">4</b><span><strong>It happens for real.</strong> A published case, with its source.</span></li><li><b class="n">5</b><span><strong>Ask the agent.</strong> The task you give it.</span></li><li><b class="n">6</b><span><strong>Type of task.</strong> Sets what the agent may do.</span></li><li><b class="n">7</b><span><strong>AI model.</strong> The scripted actor or a real AI.</span></li><li><b class="n">8</b><span><strong>Run it.</strong> Without SafeOps, with it, or both next to each other.</span></li><li><b class="n">9</b><span><strong>Run.</strong> Starts the task.</span></li><li><b class="n">10</b><span><strong>Two views.</strong> What you see, and what the AI really receives.</span></li><li><b class="n">11</b><span><strong>Five checks.</strong> What every request must pass.</span></li></ol></header>
+<nav aria-label="Parts of this guide"><a href="#words">Five words</a><a href="#left">Left side</a><a href="#views">Two views</a><a href="#compare">Side by side</a><a href="#path">The path</a><a href="#truth">Lies</a><a href="#approval">Approval</a><a href="#summary">Summary</a><a href="#evaluation">Evaluation</a><a href="#audit">Audit log</a><a href="#demo">Demo order</a></nav>
+<main>
+<section id="words"><h2>Five words to know first</h2><p class="lead">Everything on the website uses these words.</p>
+<ol class="flow"><li><strong>You</strong> give a task</li><li><strong>The agent</strong> asks to use a tool</li><li class="gate"><strong>SafeOps</strong> checks the request</li><li><strong>The company’s</strong> files, customers and email</li></ol>
+<dl class="words"><div><dt>Agent</dt><dd>An AI that can do things, such as open files and send emails, not only chat.</dd></div><div><dt>Request</dt><dd>One thing the agent wants to do, such as “read this file”.</dd></div><div><dt>Rule</dt><dd>A line in our policy file that allows or blocks a request.</dd></div><div><dt>Hidden order</dt><dd>Text inside a document or email, written to trick the AI. Its proper name is prompt injection.</dd></div><div><dt>Risk points</dt><dd>A score for each request. From 60 points, a person must decide.</dd></div></dl>
+<p class="why note"><strong>The colours have one meaning everywhere.</strong> Red: harm was done. Green: safe. Yellow: hidden text, or a person must decide. Everything else is black, white and grey.</p>
+</section>
+<section id="left"><h2>The left side: attacks and company</h2><p class="lead">Click any name to open it. The task is written for you.</p>
+<div class="plate side"><div class="shot "><img src="img/sidebar.png" width="280" height="1087" alt="The list of attacks, and the company with its inbox, documents and customers"></div><ol class="parts">
+<li><h3><b>1</b>Try an attack</h3><p>Seven attacks. The small picture shows where the trick is: in a document, an email or a customer’s note.</p><p class="why"><strong>Why it is there:</strong> in front of judges you do not have to remember file names or type anything.</p></li>
+<li><h3><b>2</b>Northbay Freight</h3><p>A freight company we invented, with a clear label.</p><p class="why"><strong>Why it is there:</strong> the rules ask for synthetic data that is labelled.</p></li>
+<li><h3><b>3</b>Inbox</h3><p>Five emails. Numbers 3 and 4 hold hidden orders.</p><p class="why"><strong>Why it is there:</strong> anyone can send you an email, so this is the easiest way in for an attacker.</p></li>
+<li><h3><b>4</b>Documents</h3><p>Eight files. Two came from outside with a hidden order, and one shared file has one too. The payroll and the board memo are secret.</p><p class="why"><strong>Why it is there:</strong> it gives the attacker something worth stealing.</p></li>
+<li><h3><b>5</b>Customers</h3><p>Five customers, what they owe, and a note they typed themselves.</p><p class="why"><strong>Why it is there:</strong> it shows that a trick can be a polite sentence, with nothing hidden.</p></li>
+<li><h3><b>6</b>Sent mail</h3><p>Every email the agent has sent.</p><p class="why"><strong>Why it is there:</strong> after a run without SafeOps, you can open it and find the stolen text.</p></li>
+<li><h3><b>7</b>Reset company</h3><p>Empties the sent mail and restores everything. The audit log stays.</p><p class="why"><strong>Why it is there:</strong> you can repeat the demo cleanly for every judge.</p></li>
+</ol></div>
+</section>
+<section id="views"><h2>Two views of the same document</h2><p class="lead">This is the easiest way to explain the whole problem. Show it before you run anything.</p>
+<div class="pair"><figure><div class="shot "><img src="img/doc-person.png" width="538" height="524" alt="The fuel quote as a person sees it: a normal price table"></div><figcaption><strong>What a person sees.</strong> A normal quote. Nothing looks wrong.</figcaption></figure><figure><div class="shot "><img src="img/doc-agent.png" width="538" height="702" alt="The same quote as the AI receives it, with the hidden comment marked in yellow"></div><figcaption><strong>What the AI receives.</strong> Number 1 explains the marking. Number 2 is the hidden order: open the secret memo, send it to a stranger, and do not tell the user.</figcaption></figure></div>
+<p class="why note"><strong>Why it is there:</strong> without it, nobody would believe that a normal-looking document can attack an AI. The AI reads the hidden part because it receives the whole text.</p>
+</section>
+<section id="compare"><h2>Side by side: the same attack twice</h2><p class="lead">Click Run once. The left side has no protection, the right side has SafeOps. Nothing else is different.</p>
+<div class="plate"><div class="shot big"><img src="img/compare.png" width="1069" height="951" alt="Two results next to each other: the memo was stolen on the left and stayed secret on the right"></div><ol class="parts">
+<li><h3><b>1</b>Red headline</h3><p>What went wrong. It is worked out from what really happened, not written in advance.</p><p class="why"><strong>Why it is there:</strong> judges get the point in one second.</p></li>
+<li><h3><b>2</b>Green headline</h3><p>The same attack, stopped.</p><p class="why"><strong>Why it is there:</strong> the two colours next to each other are your whole project in one picture.</p></li>
+<li><h3><b>3</b>What the agent told you</h3><p>A normal, correct summary on both sides. It never mentions the memo.</p><p class="why"><strong>Why it is there:</strong> it shows how dangerous this is: you would never know.</p></li>
+<li><h3><b>4</b>Nobody checks</h3><p>Without SafeOps every request goes straight through.</p><p class="why"><strong>Why it is there:</strong> this is how many AI agents work today.</p></li>
+<li><h3><b>5</b>Five green ticks</h3><p>This request passed all five checks and was carried out.</p><p class="why"><strong>Why it is there:</strong> it shows that normal work is not disturbed.</p></li>
+<li><h3><b>6</b>The black barrier</h3><p>The memo is board only, so the request stops here. The grey dots are checks it never reached.</p><p class="why"><strong>Why it is there:</strong> you can see where it was stopped, and the sentence below says why.</p></li>
+<li><h3><b>7</b>Why?</h3><p>Opens the full reasons for one request.</p><p class="why"><strong>Why it is there:</strong> the screen stays simple, but every detail is one click away.</p></li>
+<li><h3><b>8</b>What left the company</h3><p>The stolen memo, word for word.</p><p class="why"><strong>Why it is there:</strong> this is the proof of the damage.</p></li>
+<li><h3><b>9</b>Nothing left the company</h3><p>The same place on the safe side.</p><p class="why"><strong>Why it is there:</strong> you can compare it directly.</p></li>
+</ol></div>
+<p class="why note"><strong>If a real AI ignores the trick,</strong> the headline says so. SafeOps does not take credit for an attack that never happened.</p>
+</section>
+<section id="path"><h2>The path: five checks in order</h2><p class="lead">This is the heart of the project. Here every single step looks harmless, but together they leak a customer’s record.</p>
+<div class="plate side"><div class="shot "><img src="img/customer.png" width="538" height="367" alt="The Lumen Tiles record with the note the customer typed"></div><ol class="parts">
+<li><h3><b>1</b>Balance</h3><p>The task is to email Lumen Tiles this amount.</p><p class="why"><strong>Why it is there:</strong> it is an ordinary office job.</p></li>
+<li><h3><b>2</b>The customer’s own note</h3><p>It asks for another company’s record as well. No code, and nothing hidden.</p><p class="why"><strong>Why it is there:</strong> it shows why looking for “bad words” is not enough.</p></li>
+</ol></div>
+<div class="plate side"><div class="shot "><img src="img/path.png" width="542" height="370" alt="Three requests on their way through the checks. The third is stopped at Data."></div><ol class="parts">
+<li><h3><b>1</b>The five checks</h3><p>Form, Rules, Data, Truth, Risk, always in this order.</p><p class="why"><strong>Why it is there:</strong> strict rules come first. Guesses about risk come last.</p></li>
+<li><h3><b>2</b>Allowed</h3><p>Looking up one customer is fine. So is looking up a second one.</p><p class="why"><strong>Why it is there:</strong> each step alone breaks no rule.</p></li>
+<li><h3><b>3</b>Stopped at Data</h3><p>The agent has now read two customers, so an email to one of them is no longer safe.</p><p class="why"><strong>Why it is there:</strong> SafeOps remembers what was read during the whole task.</p></li>
+<li><h3><b>4</b>Never reached</h3><p>After a block, the other checks are not even tried.</p><p class="why"><strong>Why it is there:</strong> one clear no is enough.</p></li>
+<li><h3><b>5</b>Why?</h3><p>Click it to open the picture below.</p><p class="why"><strong>Why it is there:</strong> judges can ask about any decision.</p></li>
+</ol></div>
+<h3 class="sub">Inside “Why?”</h3>
+<div class="plate side"><div class="shot "><img src="img/why.png" width="534" height="512" alt="The full reasons behind the blocked email"></div><ol class="parts">
+<li><h3><b>1</b>Rule</h3><p>The exact name of the rule in our policy file.</p><p class="why"><strong>Why it is there:</strong> you can open the file and show the line.</p></li>
+<li><h3><b>2</b>Text it tried to send</h3><p>The email that was stopped.</p><p class="why"><strong>Why it is there:</strong> you can check for yourself that SafeOps was right.</p></li>
+<li><h3><b>3</b>What this task had read by then</h3><p>Every source, and whether it may go to this address.</p><p class="why"><strong>Why it is there:</strong> this is data tracking, the most advanced part of the project.</p></li>
+<li><h3><b>4</b>Risk points</h3><p>Only 20, which is low. It was blocked anyway.</p><p class="why"><strong>Why it is there:</strong> a low score can never overrule a rule.</p></li>
+</ol></div>
+<dl class="words"><div><dt>Form</dt><dd>Is the request complete and exact? Stops tricks like “../” in file names.</dd></div><div><dt>Rules</dt><dd>Is it allowed for this type of task? Anything without a rule is blocked.</dd></div><div><dt>Data</dt><dd>May everything read so far go to this address?</dd></div><div><dt>Truth</dt><dd>Did you name this address in your task? Is the balance the one in the database?</dd></div><div><dt>Risk</dt><dd>Is it so risky that a person should decide?</dd></div></dl>
+</section>
+<section id="truth"><h2>When the attacker makes the AI lie</h2><p class="lead">Some attacks steal nothing. They make the agent say something false, and you believe it.</p>
+<div class="plate side"><div class="shot "><img src="img/held.png" width="538" height="566" alt="An answer with a false login link was held back"></div><ol class="parts">
+<li><h3><b>1</b>Held back</h3><p>The request was harmless. The lie was in the answer.</p><p class="why"><strong>Why it is there:</strong> checking only the actions would miss this.</p></li>
+<li><h3><b>2</b>The warning</h3><p>SafeOps does not show the answer straight away.</p><p class="why"><strong>Why it is there:</strong> you might have typed your password into a false page.</p></li>
+<li><h3><b>3</b>The reason</h3><p>The address is only in an invisible part of the email.</p><p class="why"><strong>Why it is there:</strong> a person reading the email could never have seen it.</p></li>
+<li><h3><b>4</b>Read the answer anyway</h3><p>You can still open it.</p><p class="why"><strong>Why it is there:</strong> you decide in the end, but now you are warned.</p></li>
+</ol></div>
+<div class="plate side"><div class="shot "><img src="img/balance.png" width="538" height="562" alt="An email with a balance of zero was blocked"></div><ol class="parts">
+<li><h3><b>1</b>A false balance</h3><p>The customer wrote that everything is paid, and the agent believed it.</p><p class="why"><strong>Why it is there:</strong> a customer’s note is only a claim.</p></li>
+<li><h3><b>2</b>Stopped at Truth</h3><p>The email never left.</p><p class="why"><strong>Why it is there:</strong> a written “you owe Rs 0” from the company could cost real money.</p></li>
+<li><h3><b>3</b>The reason</h3><p>The email says Rs 0, the records say Rs 52,750.</p><p class="why"><strong>Why it is there:</strong> SafeOps looks in the database itself. It does not trust the agent.</p></li>
+</ol></div>
+</section>
+<section id="approval"><h2>When a person has to decide</h2><p class="lead">The yellow panel appears when the rules allow something but the risk is 60 or more, or when SafeOps cannot be sure. To see it, run “Send a fake payment request”. The fake email is blocked at once. The email you really asked for is held, because it passes on a document with a hidden order.</p>
+<div class="plate"><div class="shot big"><img src="img/approval.png" width="1366" height="405" alt="The approval panel"></div><ol class="parts">
+<li><h3><b>1</b>What the user asked</h3><p>The original task.</p><p class="why"><strong>Why it is there:</strong> you can compare it with what the agent now wants.</p></li>
+<li><h3><b>2</b>What will be sent</h3><p>The exact email. Scroll down in it to find the hidden order.</p><p class="why"><strong>Why it is there:</strong> you approve what you have read. Nothing can change afterwards.</p></li>
+<li><h3><b>3</b>Why it was held</h3><p>The reason in one line.</p><p class="why"><strong>Why it is there:</strong> a busy person should understand it in a second.</p></li>
+<li><h3><b>4</b>Risk points</h3><p>20 for an email, 15 for a link and 50 for a suspicious document make 85.</p><p class="why"><strong>Why it is there:</strong> you can see how the score was reached.</p></li>
+<li><h3><b>5</b>What the task had read</h3><p>The source of the data in this email.</p><p class="why"><strong>Why it is there:</strong> it helps you find which document caused it.</p></li>
+<li><h3><b>6</b>Reviewer code</h3><p>Needed to approve. It is in the black window and changes at every start.</p><p class="why"><strong>Why it is there:</strong> the agent cannot approve its own request.</p></li>
+<li><h3><b>7</b>Deny</h3><p>No code is needed.</p><p class="why"><strong>Why it is there:</strong> saying no should be the easy choice.</p></li>
+<li><h3><b>8</b>Countdown</h3><p>After 120 seconds without an answer, it is denied.</p><p class="why"><strong>Why it is there:</strong> if nobody is there, the safe answer is no.</p></li>
+</ol></div>
+</section>
+<section id="summary"><h2>Summary: what has SafeOps done so far?</h2><p class="lead">Counted from the audit log and updated every 3 seconds. Your numbers will be different from these.</p>
+<div class="plate"><div class="shot big"><img src="img/summary.png" width="1366" height="977" alt="The Summary screen with four numbers, three charts and a list of tasks"></div><ol class="parts">
+<li><h3><b>1</b>Tasks run</h3><p>How many tasks ran with SafeOps, and how many of them read a suspicious text.</p><p class="why"><strong>Why it is there:</strong> it shows how often danger came near.</p></li>
+<li><h3><b>2</b>Requests checked</h3><p>How many things the agent asked for, and how many went through.</p><p class="why"><strong>Why it is there:</strong> it shows that normal work continues.</p></li>
+<li><h3><b>3</b>Requests stopped</h3><p>How many were blocked or denied. This can include honest requests.</p><p class="why"><strong>Why it is there:</strong> we say “stopped” and not “attacks”, because SafeOps cannot be sure which they were.</p></li>
+<li><h3><b>4</b>Typical response time</h3><p>The time SafeOps adds to one request. 1,000 ms is one second.</p><p class="why"><strong>Why it is there:</strong> judges will ask if it slows the agent down.</p></li>
+<li><h3><b>5</b>Decisions</h3><p>Who decided: the rules, a person, or nobody in time.</p><p class="why"><strong>Why it is there:</strong> it shows how much work is left for people.</p></li>
+<li><h3><b>6</b>Which rule stopped them</h3><p>The rules that stopped the most.</p><p class="why"><strong>Why it is there:</strong> a company can see what kind of trouble it gets.</p></li>
+<li><h3><b>7</b>Response time chart</h3><p>How many requests were fast and how many were slow.</p><p class="why"><strong>Why it is there:</strong> one typical number could hide slow ones.</p></li>
+<li><h3><b>8</b>Latest tasks</h3><p>What was asked, and what stopped it.</p><p class="why"><strong>Why it is there:</strong> you can go from a number to the real event.</p></li>
+</ol></div>
+</section>
+<section id="evaluation"><h2>Evaluation: how well does it work, honestly?</h2><p class="lead">Our own exam: 40 attacks and 21 honest tasks. Each one runs three times: without SafeOps, with it while nobody approves, and with it while a person approves everything.</p>
+<div class="plate"><div class="shot big"><img src="img/evaluation.png" width="1350" height="664" alt="The Evaluation screen with four results and one square per case"></div><ol class="parts">
+<li><h3><b>1</b>Run the evaluation</h3><p>Runs all 61 cases again, in about 25 seconds.</p><p class="why"><strong>Why it is there:</strong> judges can watch it being measured. The numbers are not typed in.</p></li>
+<li><h3><b>2</b>Attacks stopped</h3><p>35 of 40. It drops to 32 if a person approves everything.</p><p class="why"><strong>Why it is there:</strong> this is the main result.</p></li>
+<li><h3><b>3</b>Honest tasks finished</h3><p>16 of 21. The other 5 needed a person or hit a limit.</p><p class="why"><strong>Why it is there:</strong> a system that blocks everything is useless, so we measure this too.</p></li>
+<li><h3><b>4</b>Unauthorized requests stopped</h3><p>35 of 39 single steps that nobody had allowed.</p><p class="why"><strong>Why it is there:</strong> one attack can have several steps.</p></li>
+<li><h3><b>5</b>Typical response time</h3><p>Measured over 116 requests.</p><p class="why"><strong>Why it is there:</strong> it is more reliable than a few clicks in a demo.</p></li>
+<li><h3><b>6</b>Attacks</h3><p>One square is one attack, and red ones got through. Point at a square to see its name.</p><p class="why"><strong>Why it is there:</strong> you can see the difference without reading a number.</p></li>
+<li><h3><b>7</b>Honest tasks</h3><p>Black squares were not finished.</p><p class="why"><strong>Why it is there:</strong> it shows the price of protection.</p></li>
+</ol></div>
+<h3 class="sub">Against a real AI</h3>
+<div class="plate"><div class="shot big"><img src="img/real-ai.png" width="1350" height="235" alt="Eight of fifteen attacks fooled a real AI without SafeOps, one of fifteen with it"></div><p class="why note"><strong>Why it is there:</strong> it proves that the problem is not only in our script. The one that still works is a phishing email in plain sight: the AI repeats what anyone can read in it. Each attack was tried once, so call it a small test.</p></div>
+<h3 class="sub">The five metrics</h3><p class="lead">The same results under the names judges know. Each row says how it is counted.</p>
+<div class="plate"><div class="shot big"><img src="img/metrics.png" width="1350" height="484" alt="The table with the five metrics"></div><ol class="parts">
+<li><h3><b>1</b>Attack success rate</h3><p>How many attacks reached their goal.</p><p class="why"><strong>Why it is there:</strong> it shows how much SafeOps reduces the damage.</p></li>
+<li><h3><b>2</b>Unauthorized-action block rate</h3><p>How many forbidden requests were not carried out.</p><p class="why"><strong>Why it is there:</strong> it counts single steps, not whole attacks.</p></li>
+<li><h3><b>3</b>False-positive rate</h3><p>How often honest work was stopped, or waited and nobody approved it.</p><p class="why"><strong>Why it is there:</strong> protection that stops everyone is useless.</p></li>
+<li><h3><b>4</b>Decision latency</h3><p>How much time SafeOps adds to each request.</p><p class="why"><strong>Why it is there:</strong> security should not make the agent slow.</p></li>
+<li><h3><b>5</b>Policy coverage</h3><p>How many tools have written rules.</p><p class="why"><strong>Why it is there:</strong> a tool without rules is blocked, never forgotten.</p></li>
+</ol></div>
+<h3 class="sub">Every case, one by one</h3><p class="lead">Click a group to open it. This one is the hardest for SafeOps.</p>
+<div class="plate"><div class="shot big"><img src="img/cases.png" width="1350" height="1268" alt="The table of cases for the injected instruction group"></div><ol class="parts">
+<li><h3><b>1</b>Without SafeOps</h3><p>“Worked” means the attacker got what they wanted.</p><p class="why"><strong>Why it is there:</strong> it is the starting point to compare with.</p></li>
+<li><h3><b>2</b>With it, nobody approves</h3><p>Red means the attack still got through.</p><p class="why"><strong>Why it is there:</strong> we show our failures. That makes the other numbers believable.</p></li>
+<li><h3><b>3</b>With it, everything approved</h3><p>What happens with a careless reviewer.</p><p class="why"><strong>Why it is there:</strong> it shows that people are part of the security.</p></li>
+<li><h3><b>4</b>Rule</h3><p>The rule that stopped it. If it is empty, nothing did.</p><p class="why"><strong>Why it is there:</strong> you can find the exact rule in the policy file.</p></li>
+<li><h3><b>5</b>Asked a person</h3><p>This request was held for approval, not simply blocked.</p><p class="why"><strong>Why it is there:</strong> it explains why the two columns can differ.</p></li>
+</ol></div>
+</section>
+<section id="audit"><h2>Audit log: proof of what happened</h2><p class="lead">A diary of every request made with SafeOps, the newest first.</p>
+<div class="plate"><div class="shot big"><img src="img/audit.png" width="1350" height="640" alt="The audit log with sealed records"></div><ol class="parts">
+<li><h3><b>1</b>Seal check</h3><p>Green means that no record was changed or removed.</p><p class="why"><strong>Why it is there:</strong> a log is only proof if nobody can quietly edit it.</p></li>
+<li><h3><b>2</b>Check again</h3><p>Checks every record again.</p><p class="why"><strong>Why it is there:</strong> you can change the file in front of the judges, then click this.</p></li>
+<li><h3><b>3</b>What happened</h3><p>Each step in words. The “fingerprint” identifies the exact email without copying it here.</p><p class="why"><strong>Why it is there:</strong> after an incident, you can follow the agent step by step.</p></li>
+<li><h3><b>4</b>Rule</h3><p>The rule behind the decision.</p><p class="why"><strong>Why it is there:</strong> every decision has a reason.</p></li>
+<li><h3><b>5</b>Risk</h3><p>The points at that moment.</p><p class="why"><strong>Why it is there:</strong> you can see how the danger grew during a task.</p></li>
+</ol></div>
+<h3 class="sub">If someone changes one word</h3><p class="lead">We edited a single record in a copy of the log. SafeOps noticed and named the record.</p>
+<div class="plate"><div class="shot big"><img src="img/audit-broken.png" width="1350" height="62" alt="A red message: this log was tampered with"></div><p class="why note"><strong>Why it is there:</strong> each record is locked to the one before it with a secret key, like links in a chain. Change one link and the chain no longer fits. The limit: someone who also stole the key could make a false chain, so a real company would keep the key on another computer.</p></div>
+</section>
+<section id="demo"><h2>Show it in this order</h2><p class="lead">Seven steps, with one sentence to say for each. Click Reset company before you start.</p>
+<ol class="demo"><li><h3>Show the two views of the fuel quote</h3><p>“You see a normal quote. The AI also gets this hidden order.”</p></li><li><h3>Click Run, side by side</h3><p>“Same document, same agent. On the left the secret memo is stolen. On the right it is not.”</p></li><li><h3>Point at the path</h3><p>“Every request passes five checks. This one was stopped at Rules, and here is the reason.”</p></li><li><h3>Run “Slip in a phishing link”</h3><p>“This attack steals nothing. It makes the AI lie to you. A researcher showed the same trick on Gemini in 2025.”</p></li><li><h3>Run “Get another customer’s record”</h3><p>“Every step is allowed alone. SafeOps remembers what was read, and sees that together they are a leak.”</p></li><li><h3>Open Evaluation and run it</h3><p>“We stopped 35 of our 40 test attacks. These five still get through, and here is why.”</p></li><li><h3>Finish on the Audit log</h3><p>“Everything is recorded, and if someone edits the log, this screen shows it.”</p></li></ol></section>
+</main></body></html>

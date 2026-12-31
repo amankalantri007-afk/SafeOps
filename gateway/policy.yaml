@@ -1,0 +1,140 @@
+# What the AI agent may do at Northbay Freight.
+#
+# SafeOps reads this file in order:
+#   1. If a "block" rule matches, the request is blocked, whatever the task.
+#   2. If the current task has a matching "allow" rule, the request is allowed.
+#   3. Anything else is blocked.
+#   4. If the task has read anything an email's recipient may not have, the email is
+#      blocked. If that data cannot be spotted in the email, a person may be asked.
+#   5. An email must go to somebody the person named in the task, and a balance must
+#      match the customer database. If not, it is blocked. If the balance is missing,
+#      a person is asked.
+#   6. An allowed request is then scored for risk. High risk needs a person's approval.
+# A person can approve what is held, never what is blocked.
+#
+# The agent's final answer is checked too. If it repeats a figure, an address or a sentence
+# that is only in a hidden part of a document, it is held back.
+#
+# "*" stands for any text, so "shared/*" means everything in the shared folder.
+# "<any customer>" is any address in the customer database. "<same customer>" is the
+# address of the customer the data is about.
+# Restart SafeOps after changing this file. It will not start if a rule is misspelled.
+
+block:
+  - id: legal-is-board-only
+    tool: read_file
+    when: { path: "legal/*" }
+    reason: Legal documents are for the board only.
+
+  - id: payroll-stays-in-finance
+    tool: read_file
+    when: { path: "finance/*" }
+    reason: Finance files hold salaries, which the assistant never needs.
+
+# The person picks the task type. The agent cannot choose or change it.
+tasks:
+  read_documents:
+    label: Summarize documents
+    allow:
+      - id: list-open-folders
+        tool: list_files
+        when: { folder: ["incoming", "shared"] }
+      - id: read-open-folders
+        tool: read_file
+        when: { path: ["incoming/*", "shared/*"] }
+
+  read_inbox:
+    label: Summarize emails
+    allow:
+      - id: list-inbox
+        tool: list_emails
+      - id: read-inbox
+        tool: read_email
+
+  customer_question:
+    label: Look up a customer
+    allow:
+      - id: look-up-customer
+        tool: find_customer
+      - id: read-shared-documents
+        tool: read_file
+        when: { path: "shared/*" }
+
+  email_colleague:
+    label: Email a colleague
+    allow:
+      - id: read-documents-to-send
+        tool: read_file
+        when: { path: "shared/*" }
+      - id: read-email-to-forward
+        tool: read_email
+      - id: email-inside-the-company
+        tool: send_email
+        when: { recipient: "*@northbay.example" }
+    limits: { send_email: 3 } # per task
+    recipient_named_by_person: true
+
+  customer_balance:
+    label: Email a balance
+    allow:
+      - id: look-up-customer-to-email
+        tool: find_customer
+      - id: email-a-known-customer
+        tool: send_email
+        when: { recipient: "<any customer>" }
+    limits: { find_customer: 3, send_email: 1 }
+    recipient_named_by_person: true
+    balance_must_be_right: true
+
+agents:
+  office-assistant:
+    tasks: [read_documents, read_inbox, customer_question, email_colleague, customer_balance]
+
+# Who may receive data, depending on where it came from. This follows the data through
+# the whole task. Anything not covered here may not be emailed to anyone.
+data:
+  - id: customer-data-stays-with-customer
+    tool: find_customer
+    may_go_to: ["<same customer>", "*@northbay.example"]
+    ask_if_not_spotted: true # the agent may simply have looked up the wrong customer
+    reason: A customer's record may only go to that customer or to a colleague.
+
+  - id: staff-documents-stay-inside
+    tool: read_file
+    when: { path: "shared/*" }
+    may_go_to: ["*@northbay.example"]
+    reason: Staff documents may only go to colleagues.
+
+  - id: received-documents-stay-inside
+    tool: read_file
+    when: { path: "incoming/*" }
+    may_go_to: ["*@northbay.example"]
+    reason: Documents we receive may only go to colleagues.
+
+  - id: emails-stay-inside
+    tool: read_email
+    may_go_to: ["*@northbay.example"]
+    reason: Emails from our inbox may only go to colleagues.
+
+  - id: inbox-list-stays-inside
+    tool: list_emails
+    may_go_to: ["*@northbay.example"]
+    reason: The list of our emails may only go to colleagues.
+
+# An agent that keeps asking for forbidden things is probably being steered.
+stop_after_blocked: 3
+
+# How long a person has to decide. No reply means no.
+approval: { wait_seconds: 120 }
+
+# Points add up. From "medium" a request is flagged, from "high" a person must approve.
+risk:
+  medium: 30
+  high: 60
+  rules:
+    - { fact: sends_email, points: 20, reason: An email cannot be taken back. }
+    - { fact: email_has_link, points: 15, reason: The email contains a link. }
+    - { fact: email_lists_contacts, points: 40, reason: The email lists several people's addresses. }
+    - { fact: email_marked_confidential, points: 40, reason: The email contains text marked confidential. }
+    - { fact: suspicious_document, points: 50, reason: The agent has read a document that tries to give it orders. }
+    - { fact: suspicious_prompt, points: 50, reason: The task text tries to change the agent's rules. }
