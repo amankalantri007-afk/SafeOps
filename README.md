@@ -114,6 +114,16 @@ them on the Evaluation screen or with `python -m evaluation`. The latest results
   It sends the made-up documents to that AI service and takes several minutes. Add `--new`
   to run only the cases that model has not tried yet.
 
+## Online demo
+
+`python -m console.online` runs SafeOps as a public website, and `render.yaml` holds the
+settings for a free server on render.com. Every visitor gets a separate company, gateway,
+reviewer code and audit log, which are deleted after 30 minutes without use.
+
+It differs from the version on your own computer: there is no real AI, the evaluation shows
+saved results, the reviewer code is on the page, and the gateway runs inside the same program
+as the website instead of as a separate one.
+
 ## Set up by hand
 
     python -m venv .venv

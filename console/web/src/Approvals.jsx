@@ -2,7 +2,7 @@ import { useState } from "react";
 import { decide } from "./api.js";
 import { Risk, Trail } from "./Evidence.jsx";
 
-function Request({ request, code, setCode, onDecided }) {
+function Request({ request, demoCode, code, setCode, onDecided }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const { recipient, subject, body, ...others } = request.arguments;
@@ -52,7 +52,11 @@ function Request({ request, code, setCode, onDecided }) {
             answer(true);
           }}
         >
-          <label htmlFor={`code-${request.id}`}>Reviewer code, shown in the black window</label>
+          <label htmlFor={`code-${request.id}`}>
+            {demoCode
+              ? `Reviewer code. In this online demo it is ${demoCode}`
+              : "Reviewer code, shown in the black window"}
+          </label>
           <div className="answers">
             <input
               id={`code-${request.id}`}
@@ -77,7 +81,7 @@ function Request({ request, code, setCode, onDecided }) {
   );
 }
 
-export default function Approvals({ requests, onDecided }) {
+export default function Approvals({ requests, code: demoCode, onDecided }) {
   const [code, setCode] = useState(""); // kept for the next request, gone on reload
   return (
     <section className="approvals" aria-label="Waiting for approval" aria-live="assertive">
@@ -85,6 +89,7 @@ export default function Approvals({ requests, onDecided }) {
         <Request
           key={request.id}
           request={request}
+          demoCode={demoCode}
           code={code}
           setCode={setCode}
           onDecided={onDecided}

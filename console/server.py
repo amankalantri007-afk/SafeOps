@@ -55,6 +55,8 @@ def create_app(
     data: Path = DATA,
     live_model=LiveModel.from_env,
     reports: Path = report.FOLDER,
+    hosts: tuple[str, ...] | list[str] = ("127.0.0.1", "localhost"),
+    demo_code: str | None = None,  # only in the online demo: the reviewer code, for the page
 ) -> FastAPI:
     if needs_seeding(data):
         seed(data)
@@ -64,7 +66,7 @@ def create_app(
 
     app = FastAPI(title="SafeOps console")
     # Only answer to this computer's own address, not to other websites.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosts))
 
     @app.exception_handler(GatewayDown)
     def gateway_down(request, error: GatewayDown) -> JSONResponse:
@@ -73,6 +75,10 @@ def create_app(
     @app.exception_handler(Refused)
     def refused(request, error: Refused) -> JSONResponse:
         return JSONResponse({"detail": error.reason}, error.status)
+
+    @app.get("/api/about")
+    def about() -> dict:
+        return {"online": demo_code is not None, "reviewer_code": demo_code}
 
     @app.get("/api/approvals")
     def approvals() -> list[dict]:
@@ -96,6 +102,8 @@ def create_app(
 
     @app.post("/api/evaluation")
     def evaluate() -> dict:
+        if demo_code is not None:
+            raise HTTPException(403, "The online demo only shows the saved results")
         # It works on throwaway companies, so the agent can be used in the meantime.
         if not evaluating.acquire(blocking=False):
             raise HTTPException(409, "The evaluation is already running")

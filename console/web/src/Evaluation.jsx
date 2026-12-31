@@ -131,7 +131,7 @@ function Live({ live }) {
   );
 }
 
-export default function Evaluation() {
+export default function Evaluation({ online }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [running, setRunning] = useState(false);
@@ -162,9 +162,11 @@ export default function Evaluation() {
     <main className="report">
       <div className="report-head">
         <h1>How well does it work?</h1>
-        <button type="button" onClick={run} disabled={running}>
-          {running ? "Running" : "Run the evaluation"}
-        </button>
+        {!online && (
+          <button type="button" onClick={run} disabled={running}>
+            {running ? "Running" : "Run the evaluation"}
+          </button>
+        )}
         <span className="quiet" aria-live="polite">
           {running
             ? "Running every case three ways. This takes about 25 seconds."

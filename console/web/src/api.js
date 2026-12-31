@@ -24,6 +24,8 @@ const post = (body) => ({
   body: JSON.stringify(body),
 });
 
+export const getAbout = async () => (await send("/api/about")).json();
+
 export const getState = async () => (await send("/api/state")).json();
 
 export const getFile = async (path) => (await (await send(`/api/files/${path}`)).json()).pieces;

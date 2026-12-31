@@ -36,7 +36,7 @@ function Entry({ icon, current, disabled, onOpen, children }) {
   );
 }
 
-export default function Sidebar({ company, item, attack, disabled, onReset, ...open }) {
+export default function Sidebar({ company, online, item, attack, disabled, onReset, ...open }) {
   // Opens the folder of whatever is on screen. "name" lets only one be open at a time.
   const folder = (kind) => ({
     name: "folders",
@@ -65,6 +65,9 @@ export default function Sidebar({ company, item, attack, disabled, onReset, ...o
         <p>
           <strong>Synthetic data.</strong> The company, its people and its emails are invented.
         </p>
+        {online && (
+          <p>This is an online demo. You have a copy of your own, which is deleted afterwards.</p>
+        )}
       </header>
 
       <details {...folder("email")}>

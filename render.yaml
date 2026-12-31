@@ -1,0 +1,10 @@
+# Settings for the free online demo on render.com. See console/online.py.
+services:
+  - type: web
+    name: safeops-time-keepers
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m console.online
+    healthCheckPath: /healthz

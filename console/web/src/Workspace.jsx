@@ -8,7 +8,7 @@ import Sidebar from "./Sidebar.jsx";
 
 const MODES = { both: "Side by side", off: "Without SafeOps", on: "With SafeOps" };
 
-export default function Workspace({ hidden, waiting }) {
+export default function Workspace({ hidden, waiting, online, onRunning }) {
   const [company, setCompany] = useState(null);
   const [item, setItem] = useState(null); // what is open: a file, email, customer or sent mail
   const [attack, setAttack] = useState(null);
@@ -89,6 +89,7 @@ export default function Workspace({ hidden, waiting }) {
 
   // Bring the results up when a run starts and when it ends, so nobody has to scroll.
   useEffect(() => {
+    onRunning(running);
     if (runs) results.current?.scrollIntoView({ block: "start" });
   }, [running]);
 
@@ -130,6 +131,7 @@ export default function Workspace({ hidden, waiting }) {
         <>
           <Sidebar
             company={company}
+            online={online}
             item={item}
             attack={attack}
             disabled={running}
@@ -201,7 +203,11 @@ export default function Workspace({ hidden, waiting }) {
                 >
                   <option value="scripted">Scripted, not a real AI</option>
                   <option value="live" disabled={!company.live.ready}>
-                    {company.live.ready ? `Live: ${company.live.detail}` : "Live AI (needs a key)"}
+                    {company.live.ready
+                      ? `Live: ${company.live.detail}`
+                      : online
+                        ? "Live AI (on your own computer)"
+                        : "Live AI (needs a key)"}
                   </option>
                 </select>
               </label>
