@@ -6,6 +6,9 @@ AI agents can open files and send emails for you. If a document or email hides a
 the AI, many agents obey it. SafeOps is a security gateway between an AI agent and its tools:
 the agent can only ask, and every request must pass five checks before anything happens.
 
+**[Try the live demo](https://safeops-time-keepers.onrender.com)** and click **Run**. If nobody has
+used it for a while, it needs about a minute to wake up.
+
 Built by team Time-Keepers for the Rogue Protocol track, problem statement RP-2 (AgentShield).
 
 ![The same attack twice: without SafeOps a secret memo is emailed to a stranger, with SafeOps it is blocked](guide/img/compare.png)
